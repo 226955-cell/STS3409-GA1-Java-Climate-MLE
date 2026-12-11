@@ -12,7 +12,6 @@ library(shiny)
 library(ggplot2)
 library(plotly)
 
-# Shared variable labels and monsoon colors
 java_var_choices <- c(
   "Specific Humidity (g/kg)"    = "qair_g_kg",
   "Evapotranspiration (mm/day)" = "evap_mm_day",
@@ -33,14 +32,12 @@ java_season_colors <- c(
   "Dry Season (SE Monsoon)" = "#e66101"
 )
 
-# Helper: sample skewness
 calc_skewness <- function(v) {
   v <- v[is.finite(v)]
   if (length(v) < 3 || sd(v) == 0) return(NA)
   mean(((v - mean(v)) / sd(v))^3)
 }
 
-# Helper: theoretical PDF and CDF for Normal, Gamma, or Weibull
 get_dist_funs <- function(dist_name, params) {
   d <- tolower(dist_name)
   p <- unname(unlist(params))
@@ -83,7 +80,6 @@ get_dist_funs <- function(dist_name, params) {
     stop(paste("Unsupported distribution:", dist_name))
   }
 }
-
 
 # ==============================================================================
 # MODULE 1: TAB 1 - DATA EXPLORER (EDA)
@@ -139,7 +135,7 @@ mod_eda_ui <- function(id) {
       tableOutput(ns("summary_table")),
       hr(),
       h4("Temporal Evolution"),
-      plotlyOutput(ns("ts_plot"), height = "340px"),
+      plotlyOutput(ns("ts_plot"), height = "370px"),
       br(),
       fluidRow(
         column(
@@ -160,7 +156,6 @@ mod_eda_ui <- function(id) {
 mod_eda_server <- function(id, data) {
   moduleServer(id, function(input, output, session) {
 
-    # Prepare data frame (works for both static data.frame and reactive)
     base_data <- reactive({
       df <- if (is.reactive(data)) data() else data
       req(is.data.frame(df))
@@ -169,7 +164,6 @@ mod_eda_server <- function(id, data) {
       df
     })
 
-    # Filter data by year range and selected monsoon seasons
     filtered_df <- reactive({
       df <- base_data()
       validate(
@@ -189,7 +183,6 @@ mod_eda_server <- function(id, data) {
       unname(java_var_labels[input$var])
     })
 
-    # 1. Summary statistics table
     output$summary_table <- renderTable({
       df    <- filtered_df()
       v_col <- input$var
@@ -220,7 +213,6 @@ mod_eda_server <- function(id, data) {
       do.call(rbind, rows)
     }, striped = TRUE, hover = TRUE, bordered = TRUE, width = "100%")
 
-    # 2. Time-series plot
     output$ts_plot <- renderPlotly({
       df <- filtered_df()
       plot_df <- data.frame(
@@ -235,7 +227,6 @@ mod_eda_server <- function(id, data) {
         agg_df <- agg_df[order(agg_df$ym), ]
 
         p <- ggplot(agg_df, aes(x = ym, y = value))
-        # Draw connecting line only when all seasons are selected to avoid jumping across gaps
         if (length(input$seasons) == 3) {
           p <- p + geom_line(color = "#636363", linewidth = 0.4, alpha = 0.65)
         }
@@ -253,10 +244,13 @@ mod_eda_server <- function(id, data) {
       }
 
       gp <- ggplotly(p)
-      layout(gp, legend = list(orientation = "h", x = 0.05, y = 1.12))
+      layout(
+        gp,
+        legend = list(orientation = "h", x = 0.5, xanchor = "center", y = -0.25, yanchor = "top"),
+        margin = list(t = 25, b = 95)
+      )
     })
 
-    # 3. Empirical histogram
     output$hist_plot <- renderPlotly({
       df <- filtered_df()
       plot_df <- data.frame(value = df[[input$var]])
@@ -275,7 +269,6 @@ mod_eda_server <- function(id, data) {
       ggplotly(p)
     })
 
-    # 4. Seasonal boxplot
     output$box_plot <- renderPlotly({
       df <- filtered_df()
       plot_df <- data.frame(
@@ -296,7 +289,6 @@ mod_eda_server <- function(id, data) {
   })
 }
 
-
 # ==============================================================================
 # MODULE 2: TAB 4 (PART 1) - FITTED DENSITY OVERLAY & ECDF DIAGNOSTICS
 # ==============================================================================
@@ -309,12 +301,12 @@ mod_diag1_ui <- function(id) {
       column(
         width = 6,
         h4("Fitted Density Overlay"),
-        plotlyOutput(ns("density_plot"), height = "360px")
+        plotlyOutput(ns("density_plot"), height = "410px")
       ),
       column(
         width = 6,
         h4("Empirical vs. Theoretical CDF (ECDF)"),
-        plotlyOutput(ns("ecdf_plot"), height = "360px")
+        plotlyOutput(ns("ecdf_plot"), height = "410px")
       )
     ),
     div(
@@ -344,7 +336,6 @@ mod_diag1_server <- function(id,
       res <- mle_res_reactive()
       dist_info <- get_dist_funs(dist_reactive(), res$params)
 
-      # Kolmogorov-Smirnov distance D (suppress tie warning on daily climate records)
       ks_d <- unname(suppressWarnings(ks.test(x, dist_info$cdf)$statistic))
 
       x_lab <- "Observed Climate Value"
@@ -367,7 +358,6 @@ mod_diag1_server <- function(id,
       )
     })
 
-    # 1. Histogram + Empirical KDE + Fitted MLE Density
     output$density_plot <- renderPlotly({
       b <- diag_data()
       n_bins <- max(12, min(45, round(sqrt(b$n) / 2)))
@@ -399,17 +389,20 @@ mod_diag1_server <- function(id,
           values = c("Fitted MLE PDF" = "#d7191c", "Empirical KDE" = "#1f4e78"),
           name   = ""
         ) +
-        labs(title = b$dist_info$label, x = b$x_lab, y = "Density") +
+        labs(x = b$x_lab, y = "Density") +
         theme_minimal(base_size = 12)
 
       gp <- ggplotly(p)
-      layout(gp, legend = list(orientation = "h", x = 0.15, y = 1.12))
+      layout(
+        gp,
+        title  = list(text = b$dist_info$label, x = 0.5, xanchor = "center", font = list(size = 14)),
+        legend = list(orientation = "h", x = 0.5, xanchor = "center", y = -0.25, yanchor = "top"),
+        margin = list(t = 55, b = 95)
+      )
     })
 
-    # 2. Empirical CDF vs. Theoretical MLE CDF
     output$ecdf_plot <- renderPlotly({
       b <- diag_data()
-      # Sample up to 500 ordered points so Plotly renders smoothly for n > 18,000
       idx   <- unique(round(seq(1, b$n, length.out = min(b$n, 500))))
       x_pts <- b$x_sorted[idx]
 
@@ -424,15 +417,16 @@ mod_diag1_server <- function(id,
           values = c("Empirical CDF" = "#1f78b4", "Theoretical MLE CDF" = "#d7191c"),
           name   = ""
         ) +
-        labs(
-          title = sprintf("Max ECDF Deviation (K-S D) = %.4f", b$ks_d),
-          x     = b$x_lab,
-          y     = "Cumulative Probability F(x)"
-        ) +
+        labs(x = b$x_lab, y = "Cumulative Probability F(x)") +
         theme_minimal(base_size = 12)
 
       gp <- ggplotly(p)
-      layout(gp, legend = list(orientation = "h", x = 0.1, y = 1.12))
+      layout(
+        gp,
+        title  = list(text = sprintf("Max ECDF Deviation (K-S D) = %.4f", b$ks_d), x = 0.5, xanchor = "center", font = list(size = 14)),
+        legend = list(orientation = "h", x = 0.5, xanchor = "center", y = -0.25, yanchor = "top"),
+        margin = list(t = 55, b = 95)
+      )
     })
 
     output$gof_caption <- renderText({
