@@ -1,3 +1,13 @@
+# ==============================================================================
+# R/mle_normal.R
+# Normal Distribution MLE, Observed Fisher Information, and
+# Wald vs. Profile Likelihood Confidence Intervals
+#
+# Variable: Atmospheric Specific Humidity (qair_g_kg)
+# Author: Qiu Tianshuo (Member 1)
+# Returns: params, loglik, score, fisher_info, se, wald_ci, profile_ci, ll_func
+# ==============================================================================
+
 library(stats4)
 
 fit_mle_gamma <- function(x, conf_level = 0.95) {
@@ -16,27 +26,27 @@ fit_mle_gamma <- function(x, conf_level = 0.95) {
       conf_level <= 0 || conf_level >= 1) {
     stop("'conf_level' must be a single number between 0 and 1.")
   }
-  if (sd(x) == 0) {
-    stop("Input data have zero variance; Normal MLE cannot be fitted.")
+  if ((mean(x)^2/mean((x - mean(x))^2))<=0| (mean(x)/mean((x - mean(x))^2))<=0) {
+    stop("Input data have alpha or beta smaller than 0; Gamma MLE cannot be fitted.")
   }
   
   # 2. Log-likelihood function (for likelihood surface plotting) and NLL (for optim)
   ll_func_gamma <- function(theta) {
     alpha <- unname(theta[1])
     beta <- unname(theta[2])
-    if (alpha <= 0|beta <= 0) return(-Inf)
+    if (alpha <= 0||beta <= 0) return(-Inf)
     sum(dgamma(x, shape = alpha, rate = beta, log = TRUE))
   }
   
   nll_gamma <- function(par, data) {
     alpha <- par[1]
     beta <- par[2]
-    if (alpha <= 0|beta <= 0) return(-Inf)
-    -sum(dgamma(x, shape = alpha, rate = beta, log = TRUE))
+    if (alpha <= 0||beta <= 0) return(-Inf)
+    -sum(dgamma(data, shape = alpha, rate = beta, log = TRUE))
   }
   
   # 3. Numerical MLE via optim() with BFGS and Hessian
-  init_par <- c(alpha = (mean(x)^2/var(x)), beta = (mean(x)/var(x)))
+  init_par <- c(alpha = (mean(x)^2/mean((x - mean(x))^2)), beta = (mean(x)/mean((x - mean(x))^2)))
   opt <- optim(
     par     = init_par,
     fn      = nll_gamma,
@@ -55,9 +65,8 @@ fit_mle_gamma <- function(x, conf_level = 0.95) {
   params  <- c(alpha = alpha_hat, bata = beta_hat)
   max_ll    <- ll_func_gamma(params)
   
-
   # 4. Score function evaluated at the MLE (roots should be close to 0)
-  score_alpha <- n*(log(beta_hat)-digamma(alpha_hat))+sum(log(x))
+  score_alpha <- n*(log(beta_hat)-n*digamma(alpha_hat))+sum(log(x))
   score_beta  <- n*alpha_hat/beta_hat - sum(x)
   score       <- c(d_alpha = score_alpha, d_beta = score_beta)
   
@@ -82,13 +91,13 @@ fit_mle_gamma <- function(x, conf_level = 0.95) {
   
   # 7. Profile Likelihood Confidence Intervals using stats4
   nll_stats4 <- function(alpha, beta) {
-    if (alpha <= 0|beta <= 0) return(-Inf)
+    if (alpha <= 0|beta <= 0) return(Inf)
     -sum(dgamma(x, shape = alpha, rate = beta, log = TRUE))
   }
   
   fit_s4 <- mle(
     nll_stats4,
-    start   = list(alpha = alpha_hat, bata = beta_hat),
+    start   = list(alpha = alpha_hat, beta = beta_hat),
     method  = "BFGS",
     control = list(reltol = 1e-12)
   )
