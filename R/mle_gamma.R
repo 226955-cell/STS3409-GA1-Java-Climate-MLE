@@ -1,10 +1,10 @@
 # ==============================================================================
-# R/mle_normal.R
-# Normal Distribution MLE, Observed Fisher Information, and
+# R/mle_gamma.R
+# Gamma Distribution MLE, Observed Fisher Information, and
 # Wald vs. Profile Likelihood Confidence Intervals
 #
-# Variable: Atmospheric Specific Humidity (qair_g_kg)
-# Author: Qiu Tianshuo (Member 1)
+# Variable: Evapotranspiration (evap_mm_day)
+# Author: Chow (Member 2)
 # Returns: params, loglik, score, fisher_info, se, wald_ci, profile_ci, ll_func
 # ==============================================================================
 
