@@ -95,22 +95,13 @@ fit_mle_weibull <- function(x, conf_level = 0.95) {
   rownames(wald_ci) <- c("shape", "scale")
   
   # 7. Profile Likelihood Confidence Intervals using stats4
-  nll_stats4 <- function(shape, scale) {
-    if (shape <= 0 || scale <= 0) return(Inf)
-    -sum(dweibull(x, shape = shape, scale = scale, log = TRUE))
+  nm <- c("shape", "scale")
+  if (ci) {
+    profile_ci <- profile_ci_matrix(function(u, v) ll_func_weibull(c(u, v)), params, se,
+                                    c(0, 0), max_ll, conf_level, nm)
+  } else {
+    profile_ci <- matrix(NA_real_, 2, 2, dimnames = list(nm, c("lower", "upper")))
   }
-  
-  # do.call() inlines the values into the stored call so profile() can re-run it safely
-  fit_s4 <- do.call(mle, list(
-    nll_stats4,
-    start   = list(shape = k_hat, scale = lambda_hat),
-    method  = "BFGS",
-    control = list(reltol = 1e-12, parscale = c(k_hat, lambda_hat))
-  ))
-  prof       <- profile(fit_s4)
-  profile_ci <- confint(prof, level = conf_level)
-  rownames(profile_ci) <- c("shape", "scale")
-  colnames(profile_ci) <- c("lower", "upper")
   
   # 8. Return standardized 8-field list
   list(
