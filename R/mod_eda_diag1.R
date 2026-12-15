@@ -213,82 +213,52 @@ mod_eda_server <- function(id, data) {
       do.call(rbind, rows)
     }, striped = TRUE, hover = TRUE, bordered = TRUE, width = "100%")
 
-    output$ts_plot <- renderPlotly({
+        output$ts_plot <- renderPlotly({
       df <- filtered_df()
-      plot_df <- data.frame(
-        date   = df$date,
-        season = df$season,
-        value  = df[[input$var]]
-      )
+      plot_df <- data.frame(date = df$date, season = as.character(df$season), value = df[[input$var]])
+      leg <- list(orientation = "h", x = 0.5, xanchor = "center", y = -0.25, yanchor = "top")
 
       if (input$ts_freq == "monthly") {
         plot_df$ym <- as.Date(paste0(format(plot_df$date, "%Y-%m"), "-15"))
         agg_df <- aggregate(value ~ ym + season, data = plot_df, FUN = mean)
         agg_df <- agg_df[order(agg_df$ym), ]
-
-        p <- ggplot(agg_df, aes(x = ym, y = value))
-        if (length(input$seasons) == 3) {
-          p <- p + geom_line(color = "#636363", linewidth = 0.4, alpha = 0.65)
-        }
-        p <- p +
-          geom_point(aes(color = season), size = 1.3, alpha = 0.85) +
-          scale_color_manual(values = java_season_colors, name = "") +
-          labs(x = "Date (Monthly Mean)", y = var_label()) +
-          theme_minimal(base_size = 12)
+        pl <- plot_ly()
+        if (length(input$seasons) == 3)
+          pl <- add_lines(pl, data = agg_df, x = ~ym, y = ~value, name = "Monthly mean", showlegend = FALSE,
+                          line = list(color = "rgba(99,99,99,0.55)", width = 1), hoverinfo = "skip")
+        pl <- add_markers(pl, data = agg_df, x = ~ym, y = ~value, color = ~season, colors = java_season_colors,
+                          marker = list(size = 5, opacity = 0.85))
+        xl <- "Date (Monthly Mean)"
       } else {
-        p <- ggplot(plot_df, aes(x = date, y = value, color = season)) +
-          geom_point(size = 0.45, alpha = 0.5) +
-          scale_color_manual(values = java_season_colors, name = "") +
-          labs(x = "Date (Daily)", y = var_label()) +
-          theme_minimal(base_size = 12)
+        pl <- plot_ly(plot_df, x = ~date, y = ~value, color = ~season, colors = java_season_colors,
+                      type = "scattergl", mode = "markers", marker = list(size = 3, opacity = 0.5))
+        xl <- "Date (Daily)"
       }
-
-      gp <- ggplotly(p)
-      layout(
-        gp,
-        legend = list(orientation = "h", x = 0.5, xanchor = "center", y = -0.25, yanchor = "top"),
-        margin = list(t = 25, b = 95)
-      )
+      layout(pl, xaxis = list(title = xl), yaxis = list(title = var_label()), legend = leg,
+             margin = list(t = 25, b = 95))
     })
 
     output$hist_plot <- renderPlotly({
-      df <- filtered_df()
-      plot_df <- data.frame(value = df[[input$var]])
-
-      p <- ggplot(plot_df, aes(x = value)) +
-        geom_histogram(bins = input$bins, fill = "#2c7fb8", color = "white", alpha = 0.85) +
-        geom_vline(
-          xintercept = mean(plot_df$value),
-          color      = "#d95f02",
-          linetype   = "dashed",
-          linewidth  = 0.8
-        ) +
-        labs(x = var_label(), y = "Frequency (Days)") +
-        theme_minimal(base_size = 12)
-
-      ggplotly(p)
+      df <- filtered_df(); v <- df[[input$var]]
+      plot_ly(x = v, type = "histogram", nbinsx = input$bins, name = "Days",
+              marker = list(color = "#2c7fb8", line = list(color = "white", width = 1)), opacity = 0.85) |>
+        layout(xaxis = list(title = var_label()), yaxis = list(title = "Frequency (Days)"),
+               shapes = list(list(type = "line", x0 = mean(v), x1 = mean(v), y0 = 0, y1 = 1, yref = "paper",
+                                  line = list(color = "#d95f02", dash = "dash", width = 2))),
+               annotations = list(list(x = mean(v), y = 1, yref = "paper", text = "mean", showarrow = FALSE,
+                                       xanchor = "left", font = list(color = "#d95f02"))),
+               showlegend = FALSE)
     })
 
     output$box_plot <- renderPlotly({
       df <- filtered_df()
-      plot_df <- data.frame(
-        season = droplevels(df$season),
-        value  = df[[input$var]]
-      )
-
-      p <- ggplot(plot_df, aes(x = season, y = value, fill = season)) +
-        geom_boxplot(alpha = 0.8, outlier.alpha = 0.25, outlier.size = 0.8) +
-        scale_fill_manual(values = java_season_colors) +
-        labs(x = NULL, y = var_label()) +
-        theme_minimal(base_size = 12) +
-        theme(axis.text.x = element_text(angle = 12, hjust = 1))
-
-      gp <- ggplotly(p)
-      layout(gp, showlegend = FALSE)
+      plot_df <- data.frame(season = droplevels(df$season), value = df[[input$var]])
+      plot_ly(plot_df, x = ~season, y = ~value, color = ~season, colors = java_season_colors,
+              type = "box", marker = list(opacity = 0.25, size = 3)) |>
+        layout(xaxis = list(title = "", tickangle = -12), yaxis = list(title = var_label()), showlegend = FALSE)
     })
   })
 }
-
 # ==============================================================================
 # MODULE 2: TAB 4 (PART 1) - FITTED DENSITY OVERLAY & ECDF DIAGNOSTICS
 # ==============================================================================
@@ -358,47 +328,23 @@ mod_diag1_server <- function(id,
       )
     })
 
-    output$density_plot <- renderPlotly({
+output$density_plot <- renderPlotly({
       b <- diag_data()
       n_bins <- max(12, min(45, round(sqrt(b$n) / 2)))
       grid_x <- seq(min(b$x), max(b$x), length.out = 300)
-
-      hist_df <- data.frame(value = b$x)
       kde_obj <- density(b$x, from = min(b$x), to = max(b$x), n = 300)
 
-      curve_df <- rbind(
-        data.frame(x = grid_x,    y = b$dist_info$pdf(grid_x), Curve = "Fitted MLE PDF"),
-        data.frame(x = kde_obj$x, y = kde_obj$y,               Curve = "Empirical KDE")
-      )
-
-      p <- ggplot() +
-        geom_histogram(
-          data  = hist_df,
-          aes(x = value, y = after_stat(density)),
-          bins  = n_bins,
-          fill  = "#a6cee3",
-          color = "white",
-          alpha = 0.75
-        ) +
-        geom_line(
-          data      = curve_df,
-          aes(x = x, y = y, color = Curve),
-          linewidth = 0.95
-        ) +
-        scale_color_manual(
-          values = c("Fitted MLE PDF" = "#d7191c", "Empirical KDE" = "#1f4e78"),
-          name   = ""
-        ) +
-        labs(x = b$x_lab, y = "Density") +
-        theme_minimal(base_size = 12)
-
-      gp <- ggplotly(p)
-      layout(
-        gp,
-        title  = list(text = b$dist_info$label, x = 0.5, xanchor = "center", font = list(size = 14)),
-        legend = list(orientation = "h", x = 0.5, xanchor = "center", y = -0.25, yanchor = "top"),
-        margin = list(t = 55, b = 95)
-      )
+      plot_ly() |>
+        add_histogram(x = b$x, histnorm = "probability density", nbinsx = n_bins, name = "Histogram",
+                      marker = list(color = "rgba(166,206,227,0.75)", line = list(color = "white", width = 1))) |>
+        add_lines(x = grid_x, y = b$dist_info$pdf(grid_x), name = "Fitted MLE PDF",
+                  line = list(color = "#d7191c", width = 2.5)) |>
+        add_lines(x = kde_obj$x, y = kde_obj$y, name = "Empirical KDE",
+                  line = list(color = "#1f4e78", width = 2)) |>
+        layout(title = list(text = b$dist_info$label, x = 0.5, xanchor = "center", font = list(size = 14)),
+               xaxis = list(title = b$x_lab), yaxis = list(title = "Density"),
+               legend = list(orientation = "h", x = 0.5, xanchor = "center", y = -0.25, yanchor = "top"),
+               margin = list(t = 55, b = 95))
     })
 
     output$ecdf_plot <- renderPlotly({
@@ -406,27 +352,16 @@ mod_diag1_server <- function(id,
       idx   <- unique(round(seq(1, b$n, length.out = min(b$n, 500))))
       x_pts <- b$x_sorted[idx]
 
-      ecdf_df <- rbind(
-        data.frame(x = x_pts, F_val = idx / b$n,              Curve = "Empirical CDF"),
-        data.frame(x = x_pts, F_val = b$dist_info$cdf(x_pts), Curve = "Theoretical MLE CDF")
-      )
-
-      p <- ggplot(ecdf_df, aes(x = x, y = F_val, color = Curve)) +
-        geom_line(linewidth = 0.95) +
-        scale_color_manual(
-          values = c("Empirical CDF" = "#1f78b4", "Theoretical MLE CDF" = "#d7191c"),
-          name   = ""
-        ) +
-        labs(x = b$x_lab, y = "Cumulative Probability F(x)") +
-        theme_minimal(base_size = 12)
-
-      gp <- ggplotly(p)
-      layout(
-        gp,
-        title  = list(text = sprintf("Max ECDF Deviation (K-S D) = %.4f", b$ks_d), x = 0.5, xanchor = "center", font = list(size = 14)),
-        legend = list(orientation = "h", x = 0.5, xanchor = "center", y = -0.25, yanchor = "top"),
-        margin = list(t = 55, b = 95)
-      )
+      plot_ly() |>
+        add_lines(x = x_pts, y = idx / b$n, name = "Empirical CDF",
+                  line = list(color = "#1f78b4", width = 2.5)) |>
+        add_lines(x = x_pts, y = b$dist_info$cdf(x_pts), name = "Theoretical MLE CDF",
+                  line = list(color = "#d7191c", width = 2, dash = "dash")) |>
+        layout(title = list(text = sprintf("Max ECDF Deviation (K-S D) = %.4f", b$ks_d),
+                            x = 0.5, xanchor = "center", font = list(size = 14)),
+               xaxis = list(title = b$x_lab), yaxis = list(title = "Cumulative Probability F(x)"),
+               legend = list(orientation = "h", x = 0.5, xanchor = "center", y = -0.25, yanchor = "top"),
+               margin = list(t = 55, b = 95))
     })
 
     output$gof_caption <- renderText({
@@ -439,4 +374,5 @@ mod_diag1_server <- function(id,
       )
     })
   })
+}
 }
