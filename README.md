@@ -31,7 +31,7 @@ and commit `renv.lock`.
 
 ## Deploy
 ```r
-rsconnect::setAccountInfo(name = "...", token = "...", secret = "...")   # once
+rsconnect::setAccountInfo(name = "...", token = "...", secret = "...")  
 source("deploy.R")
 ```
 
