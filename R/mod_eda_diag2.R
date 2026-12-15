@@ -291,3 +291,56 @@ mod_surface_diag2_server <- function(id, eng) {
       "(temporal dependence)."))
   })
 }
+ =============================================================================
+# UI for Tab 3 (part = "surface") and Tab 4 Part 2 (part = "diag")
+# =============================================================================
+mod_surface_diag2_ui <- function(id, part = c("surface", "diag")) {
+  ns <- NS(id); part <- match.arg(part)
+  if (part == "surface") {
+    sidebarLayout(
+      sidebarPanel(width = 3,
+        uiOutput(ns("banner_s")),
+        sliderInput(ns("range_se"), "Grid half-width (\u00b1 standard errors)", 2, 8, 4, step = 0.5),
+        sliderInput(ns("grid_n"), "Grid resolution (points per axis)", 30, 100, 50, step = 10),
+        checkboxGroupInput(ns("overlays"), "Overlays on the contour plot",
+          c("MLE marker" = "mle", "Likelihood-ratio confidence regions" = "lik", "95% Wald ellipse" = "wald"),
+          selected = c("mle", "lik", "wald")),
+        radioButtons(ns("zmode"), "3-D surface height",
+          c("Relative log-likelihood" = "rel", "Log-likelihood" = "abs", "Deviance (-2 x relative)" = "dev"))
+      ),
+      mainPanel(width = 9,
+        tabsetPanel(type = "pills",
+          tabPanel("2-D contour", br(), plotlyOutput(ns("contour"), height = "520px"), uiOutput(ns("contour_note"))),
+          tabPanel("3-D surface", br(), plotlyOutput(ns("surface3d"), height = "560px")),
+          tabPanel("Profile likelihood", br(),
+            fluidRow(column(6, plotlyOutput(ns("prof1"), height = "380px")),
+                     column(6, plotlyOutput(ns("prof2"), height = "380px"))),
+            br(), tableOutput(ns("prof_tbl")), uiOutput(ns("prof_note"))))
+      )
+    )
+  } else {
+    tagList(
+      uiOutput(ns("banner_d")),
+      tabsetPanel(type = "pills",
+        tabPanel("Q-Q / P-P", br(),
+          fluidRow(column(3, radioButtons(ns("qq_type"), "Plot", c("Q-Q plot" = "qq", "P-P plot" = "pp")),
+                             checkboxInput(ns("envelope"), "Show 95% envelope (Q-Q)", TRUE)),
+                   column(9, plotlyOutput(ns("qq"), height = "460px"))),
+          uiOutput(ns("qq_note"))),
+        tabPanel("Residuals", br(),
+          fluidRow(column(6, plotlyOutput(ns("res_time"), height = "340px")),
+                   column(6, plotlyOutput(ns("res_hist"), height = "340px"))),
+          fluidRow(column(6, plotlyOutput(ns("res_qq"), height = "340px")),
+                   column(6, plotlyOutput(ns("res_acf"), height = "340px"))),
+          uiOutput(ns("res_note"))),
+        tabPanel("Goodness-of-fit", br(),
+          fluidRow(column(7, h5("Goodness-of-fit statistics"), tableOutput(ns("gof_tbl"))),
+                   column(5, h5("Parametric bootstrap KS test"),
+                          sliderInput(ns("B"), "Bootstrap replicates", 50, 500, 100, step = 50),
+                          actionButton(ns("run_boot"), "Run bootstrap", class = "btn-secondary"),
+                          br(), br(), h5("Candidate distributions (same data)"), tableOutput(ns("cmp_tbl")))),
+          uiOutput(ns("gof_note")))
+      )
+    )
+  }
+}
