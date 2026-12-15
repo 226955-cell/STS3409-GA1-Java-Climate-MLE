@@ -90,21 +90,13 @@ fit_mle_normal <- function(x, conf_level = 0.95) {
   rownames(wald_ci) <- c("mu", "sigma")
 
   # 7. Profile Likelihood Confidence Intervals using stats4
-  nll_stats4 <- function(mu, sigma) {
-    if (sigma <= 0) return(Inf)
-    -sum(dnorm(x, mean = mu, sd = sigma, log = TRUE))
+  nm <- c("mu", "sigma")
+  if (ci) {
+    profile_ci <- profile_ci_matrix(function(u, v) ll_func(c(u, v)), params, se,
+                                    c(-Inf, 0), max_ll, conf_level, nm)
+  } else {
+    profile_ci <- matrix(NA_real_, 2, 2, dimnames = list(nm, c("lower", "upper")))
   }
-
-  fit_s4 <- mle(
-    nll_stats4,
-    start   = list(mu = mu_hat, sigma = sigma_hat),
-    method  = "BFGS",
-    control = list(reltol = 1e-12)
-  )
-  prof       <- profile(fit_s4)
-  profile_ci <- confint(prof, level = conf_level)
-  rownames(profile_ci) <- c("mu", "sigma")
-  colnames(profile_ci) <- c("lower", "upper")
 
   # 8. Return standardized 8-field list
   list(
