@@ -1,14 +1,5 @@
 # =============================================================================
 # R/mod_mle_engine.R  --  MLE Engine (Tab 2) + Summary tables (Tab 4)
-# Reference implementation (Member 2 owns this file and may extend it, but MUST keep the
-# returned contract below because Tab 1/3/4 depend on it).
-#
-# mod_mle_engine_ui("mle", part = "engine" | "summary")
-# mod_mle_engine_server("mle", dat)  ->  list of reactives:
-#   fit()           mle_fit object (standard interface)
-#   series()        data.frame(date, x) actually fitted, in time order
-#   dist(), var(), var_label(), subset_label(), mode()
-#   fit_fn()        the mle_* function (x, level, ci) for the chosen distribution
 # =============================================================================
 
 mod_mle_engine_ui <- function(id, part = c("engine", "summary")) {
