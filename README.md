@@ -2,7 +2,7 @@
 Interactive ShinyR dashboard for Maximum Likelihood Estimation (Normal, Gamma, Weibull) of NASA GLDAS daily
 climate indicators over **Java, Indonesia (1964-2014)** - STS3409 Computational Statistics, Group Assignment 1.
 
-**Live app:** <https://group-j.shinyapps.io/java-climate-mle/>
+**Live app:** <https://group-d.shinyapps.io/java-climate-mle/>
 
 ## Data
 NASA GLDAS Catchment Land Surface Model L4 daily 0.25 deg V2.0 (GES DISC, via Giovanni area-averaged time series).
