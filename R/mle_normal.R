@@ -10,7 +10,8 @@
 
 library(stats4)
 
-fit_mle_normal <- function(x, conf_level = 0.95) {
+fit_mle_normal <- function(x, conf_level = 0.95, ci = TRUE) {
+  
   # 1. Input checks and missing-value removal
   if (!is.numeric(x)) {
     stop("Input 'x' must be a numeric vector.")
