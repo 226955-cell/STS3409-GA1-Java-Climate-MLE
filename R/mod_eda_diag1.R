@@ -375,4 +375,3 @@ output$density_plot <- renderPlotly({
     })
   })
 }
-}
