@@ -1,0 +1,6 @@
+Package: java-climate-mle
+Title: Interactive MLE Dashboard for Java Climate Indicators (STS3409 GA1)
+Version: 1.0.0
+Type: Shiny
+Depends: R (>= 4.1.0)
+Imports: shiny, bslib, plotly, DT, ggplot2
