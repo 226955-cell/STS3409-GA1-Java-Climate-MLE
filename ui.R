@@ -1,27 +1,82 @@
+step_card <- function(n, title, text, btn_id, btn_label) {
+  column(3, div(class = "step-card",
+    div(class = "step-circle", n), h5(title), p(text),
+    actionButton(btn_id, btn_label, class = "btn-outline-primary btn-sm")))
+}
+
 navbarPage(
   title = "Java Climate MLE Lab",
   theme = bs_theme(version = 5, bootswatch = "flatly", primary = "#0b3d6e", "font-size-base" = "0.95rem"),
   id = "tabs", collapsible = TRUE,
-  header = tags$head(tags$style(HTML(".navbar-brand{font-weight:700} .alert{margin-bottom:.6rem} table{font-size:.9rem}"))),
-  tabPanel("About", icon = icon("circle-info"),
-    fluidRow(column(8, offset = 2,
+  header = tags$head(tags$style(HTML("
+    .navbar-brand{font-weight:700}
+    .guide-box{background:#f4f8fc;border:1px solid #cfe0f1;border-left:4px solid #0b3d6e;border-radius:6px;padding:.5rem .9rem;margin-bottom:1rem}
+    .guide-box summary{cursor:pointer;font-weight:600;color:#0b3d6e}
+    .guide-body{margin-top:.5rem;font-size:.92rem}
+    .why-box{background:#fffbea;border:1px solid #f0e0a0;border-radius:6px;padding:.6rem .9rem;margin-bottom:1rem;font-size:.92rem}
+    .step-h{margin-top:1rem;font-weight:600;color:#0b3d6e}
+    .step-n,.step-circle{display:inline-flex;align-items:center;justify-content:center;background:#0b3d6e;color:#fff;border-radius:50%;font-weight:700}
+    .step-n{width:1.5rem;height:1.5rem;margin-right:.45rem;font-size:.85rem}
+    .step-card{border:1px solid #dde4ec;border-radius:10px;padding:1rem;height:100%;background:#fff;text-align:center}
+    .step-circle{width:2.4rem;height:2.4rem;font-size:1.1rem;margin-bottom:.5rem}
+    .alert{margin-bottom:.8rem} table{font-size:.9rem} .card-header{background:#f4f8fc}
+    .well{background:#fafcfe}")),
+    withMathJax()),
+
+  # ------------------------------------------------------------------ Home
+  tabPanel("Home", icon = icon("house"),
+    fluidRow(column(10, offset = 1,
       h2("Interactive Maximum Likelihood Estimation for Java Climate Indicators"),
-      p("STS3409 Computational Statistics \u2013 Group Assignment 1. Data: NASA GLDAS Noah/CLSM 0.25\u00b0 daily, area-averaged over Java, Indonesia ",
-        "(106\u00b0E\u2013114.3\u00b0E, 8.8\u00b0S\u20136\u00b0S), 1964\u20132014 (18,627 days per variable)."),
-      tags$ul(tags$li(strong("Tab 1 Data Explorer:"), " time series, histograms, seasonal patterns."),
-              tags$li(strong("Tab 2 MLE Engine:"), " choose variable, distribution and monsoon/annual-extreme subset; log-likelihood, score roots and MLEs."),
-              tags$li(strong("Tab 3 Likelihood Surfaces:"), " 2-D contour, 3-D surface, profile-likelihood curves."),
-              tags$li(strong("Tab 4 Inference & Diagnostics:"), " density/ECDF overlays, Fisher information, SEs, Wald vs profile CIs, Q-Q & residual diagnostics.")),
-      div(class = "alert alert-warning", strong("Why not just fit all daily data? "),
-          "Daily series are seasonal and autocorrelated, violating the i.i.d. assumption behind standard MLE inference. ",
-          "Use the monsoon-season or annual maxima/minima options in Tab 2, and read the effective sample size in Tab 4."),
-      p(class = "text-muted", "Pipeline: set the controls in Tab 2 and press ", em("Run MLE"), "; Tabs 3 and 4 update automatically.")))),
-  tabPanel("1. Data Explorer", icon = icon("chart-line"), mod_eda_ui("eda")),
-  tabPanel("2. MLE Engine", icon = icon("gears"), mod_mle_engine_ui("mle", "engine")),
+      p(class = "lead", "Explore 51 years of daily NASA climate data for Java, Indonesia, fit statistical distributions by maximum ",
+        "likelihood, and see how certain each estimate is."),
+      h4("Follow the four steps"),
+      fluidRow(
+        step_card("1", "Explore", "Look at the raw data: time series, histograms and monsoon seasons.", "go_eda", "Open Tab 1"),
+        step_card("2", "Fit", "Choose a variable, a data subset and a distribution, then press Run MLE.", "go_fit", "Open Tab 2"),
+        step_card("3", "Visualise", "See the log-likelihood as a map, a 3-D hill and profile curves.", "go_surf", "Open Tab 3"),
+        step_card("4", "Check", "Confirm the fit with Q-Q plots, residuals, Fisher information and confidence intervals.", "go_diag", "Open Tab 4")),
+      br(),
+      div(class = "alert alert-success", icon("rocket"), strong(" Quick start: "),
+          "go to Tab 2 and press ", strong("Run MLE"), " with the default settings (humidity, one monsoon season, Normal). ",
+          "Then open Tabs 3 and 4 to see the surfaces and diagnostics for that same fit."),
+      div(class = "alert alert-warning", icon("triangle-exclamation"), strong(" Why not just fit all the daily data? "),
+          "Daily climate data are seasonal and each day resembles the previous one, which breaks the independence (i.i.d.) assumption behind standard MLE inference. ",
+          "The app therefore defaults to a single monsoon season and also offers annual maxima/minima (one value per year). ",
+          "Choosing \"All daily data\" is possible, but only to show how misleading the result can be."),
+      fluidRow(
+        column(6, card_box("The data",
+          tags$ul(class = "mb-0",
+            tags$li(strong("Source: "), "NASA GLDAS Catchment Land Surface Model L4, daily, 0.25\u00b0 (GES DISC, via Giovanni)."),
+            tags$li(strong("Area: "), "Java Island, Indonesia (106\u00b0E\u2013114.3\u00b0E, 8.8\u00b0S\u20136\u00b0S), area-averaged."),
+            tags$li(strong("Period: "), "1 Jan 1964 \u2013 30 Dec 2014 (51 years, 18,627 days per variable)."),
+            tags$li(strong("Variables: "), "specific humidity (g/kg), evapotranspiration (mm/day), shortwave radiation (W/m\u00b2)."),
+            tags$li(strong("Seasons: "), "Wet = Nov\u2013Mar, Dry = May\u2013Sep, Transition = Apr and Oct.")))),
+        column(6, card_box("Glossary in plain words",
+          tags$dl(class = "mb-0",
+            tags$dt("MLE"), tags$dd("The parameter values that make the observed data most probable."),
+            tags$dt("Log-likelihood"), tags$dd("A score of how well a set of parameters explains the data; higher is better."),
+            tags$dt("Score function"), tags$dd("The slope of the log-likelihood; it is zero at the maximum."),
+            tags$dt("Fisher information"), tags$dd("How sharply peaked the likelihood is; sharper means more precise."),
+            tags$dt("Wald vs profile CI"), tags$dd("A symmetric approximation versus the more accurate interval from the likelihood itself.")))))
+    ))),
+
+  # ------------------------------------------------------------- Tabs 1-4
+  tabPanel("1. Explore Data", icon = icon("chart-line"),
+    guide_box("How to use this tab",
+      tags$ul(tags$li("Pick a variable and narrow the years or seasons on the left; every plot and table updates."),
+              tags$li(strong("Time series"), " shows change over time (use Monthly Mean for speed); ", strong("Histogram"), " shows the shape you will later fit; ",
+                      strong("Box plots"), " compare monsoon seasons."),
+              tags$li("Skewness in the table hints at which distribution fits: near 0 = symmetric (Normal), positive = right-skewed (Gamma), negative = left-skewed (Weibull with large shape)."))),
+    mod_eda_ui("eda")),
+  tabPanel("2. Fit Model (MLE)", icon = icon("gears"), mod_mle_engine_ui("mle", "engine")),
   tabPanel("3. Likelihood Surfaces", icon = icon("mountain"), mod_surface_diag2_ui("surf", "surface")),
-  tabPanel("4. Inference & Diagnostics", icon = icon("stethoscope"),
+  tabPanel("4. Check & Interpret", icon = icon("stethoscope"),
+    guide_box("How to use this tab", p(class = "mb-0",
+      "All results here belong to the latest fit from Tab 2. Work through the three sections left to right: ",
+      strong("Fit vs data"), " (does the curve match?), ", strong("Fisher information & CIs"), " (how precise?), ",
+      strong("Q-Q & residuals"), " (formal diagnostics).")),
     tabsetPanel(type = "pills",
-      tabPanel("Fit overlays", br(), mod_diag1_ui("diag1")),
+      tabPanel("Fit vs data", br(), mod_diag1_ui("diag1")),
       tabPanel("Fisher information & CIs", br(), mod_mle_engine_ui("mle", "summary")),
       tabPanel("Q-Q & residuals", br(), mod_surface_diag2_ui("surf", "diag"))))
 )
