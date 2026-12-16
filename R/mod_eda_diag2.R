@@ -346,7 +346,7 @@ mod_surface_diag2_ui <- function(id, part = c("surface", "diag")) {
           fluidRow(column(7, h5("Goodness-of-fit statistics"), tableOutput(ns("gof_tbl"))),
                    column(5, h5("Parametric bootstrap KS test"),
                           sliderInput(ns("B"), "Bootstrap replicates", 50, 500, 100, step = 50),
-                          actionButton(ns("run_boot"), "Run bootstrap", class = "btn-secondary"),
+                          actionButton(ns("run_boot"), "Run bootstrap", icon = icon("shuffle"), class = "btn-primary"),
                           br(), br(), h5("Candidate distributions (same data)"), tableOutput(ns("cmp_tbl")))),
           uiOutput(ns("gof_note")))
       )
