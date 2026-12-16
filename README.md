@@ -10,7 +10,7 @@ NASA GLDAS Catchment Land Surface Model L4 daily 0.25 deg V2.0 (GES DISC, via Gi
 shortwave radiation (`sw_rad_wm2`). See `data/data_dictionary.md`. Raw downloads are in `data/raw/`;
 `scripts/clean_data_java.R` rebuilds `data/indonesia_java_climate_1964_2014.csv`.
 
-## Run locally
+## How To Run Locally
 1. Install R (>= 4.1) and, in R:
    ```r
    install.packages(c("shiny", "bslib", "plotly", "DT", "ggplot2"))
@@ -25,8 +25,8 @@ shortwave radiation (`sw_rad_wm2`). See `data/data_dictionary.md`. Raw downloads
 
 To rebuild the data: `source("scripts/clean_data_java.R")` from this folder.
 
-## Reproducible dependencies
-`DESCRIPTION` lists the packages. For an exact lockfile run once, locally: `renv::init()` then `renv::snapshot()`,
+## Reproducible Dependencies
+`DESCRIPTION` lists the packages. For an exact lockfile run once, locally: `renv::init()` then `renv::snapshot()`
 and commit `renv.lock`.
 
 ## Deploy
@@ -46,5 +46,6 @@ source("deploy.R")
 | `R/mod_eda_diag2.R` | Tab 3 likelihood surfaces, Q-Q/P-P, residuals, goodness-of-fit |
 
 ## Team
-Member 1 (Qiu Tianshuo): Normal MLE, Data Explorer, density/ECDF diagnostics. Member 2 (Chow): Gamma MLE, MLE engine.
+Member 1 (Qiu Tianshuo): Normal MLE, Data Explorer, density/ECDF diagnostics.
+Member 2 (Chow): Gamma MLE, MLE engine.
 Member 3 (Amir): Weibull MLE (check), surfaces and Q-Q/residual diagnostics. 
