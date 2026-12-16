@@ -7,4 +7,9 @@ function(input, output, session) {
                    mle_res_reactive = eng$fit,
                    var_label_reactive = eng$var_label)
   mod_surface_diag2_server("surf", eng)                   # Tab 3 + Tab 4 (Q-Q, residuals, GOF)
+  
+  # Home-page navigation buttons
+  go <- function(id, tab) observeEvent(input[[id]], updateNavbarPage(session, "tabs", selected = tab))
+  go("go_eda", "1. Explore Data");        go("go_fit", "2. Fit Model (MLE)")
+  go("go_surf", "3. Likelihood Surfaces"); go("go_diag", "4. Check & Interpret")
 }
