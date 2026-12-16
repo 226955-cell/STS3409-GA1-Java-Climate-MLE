@@ -291,7 +291,7 @@ mod_surface_diag2_server <- function(id, eng) {
       "(temporal dependence)."))
   })
 }
- =============================================================================
+# =============================================================================
 # UI for Tab 3 (part = "surface") and Tab 4 Part 2 (part = "diag")
 # =============================================================================
 mod_surface_diag2_ui <- function(id, part = c("surface", "diag")) {
@@ -309,6 +309,11 @@ mod_surface_diag2_ui <- function(id, part = c("surface", "diag")) {
           c("Relative log-likelihood" = "rel", "Log-likelihood" = "abs", "Deviance (-2 x relative)" = "dev"))
       ),
       mainPanel(width = 9,
+       guide_box("How to read this tab",
+          tags$ul(tags$li(strong("2-D contour:"), " a map of the log-likelihood. The red cross is the maximum (the MLE); the rings are confidence regions. Tight, round rings = precise estimates."),
+                  tags$li(strong("3-D surface:"), " the same surface as a hill. Drag to rotate; the MLE sits at the summit."),
+                  tags$li(strong("Profile likelihood:"), " one parameter at a time. Where the blue curve crosses the dotted line gives the profile confidence interval; the orange dashed parabola is the Wald approximation.")),
+          p(class = "mb-0 text-muted", "Use the sliders on the left to zoom in or out. Results come from the fit made in Tab 2.")),
         tabsetPanel(type = "pills",
           tabPanel("2-D contour", br(), plotlyOutput(ns("contour"), height = "520px"), uiOutput(ns("contour_note"))),
           tabPanel("3-D surface", br(), plotlyOutput(ns("surface3d"), height = "560px")),
@@ -321,6 +326,10 @@ mod_surface_diag2_ui <- function(id, part = c("surface", "diag")) {
   } else {
     tagList(
       uiOutput(ns("banner_d")),
+      guide_box("How to judge whether the fit is good",
+        tags$ul(tags$li(strong("Q-Q / P-P:"), " points on the red line = good fit; curved ends = the tails are wrong."),
+                tags$li(strong("Residuals:"), " should look like random N(0,1) noise. Waves over time or ACF spikes show temporal dependence."),
+                tags$li(strong("Goodness-of-fit:"), " numeric tests, a bootstrap KS test, the effective sample size, and an AIC table comparing all three distributions."))),
       tabsetPanel(type = "pills",
         tabPanel("Q-Q / P-P", br(),
           fluidRow(column(3, radioButtons(ns("qq_type"), "Plot", c("Q-Q plot" = "qq", "P-P plot" = "pp")),
