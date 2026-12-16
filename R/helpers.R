@@ -164,3 +164,40 @@ get_mle_fn <- function(dist) {
   force(dist)
   function(x, level = 0.95, ci = TRUE) build_fit(dist, x, level, ci)
 }
+
+# ==============================================================================
+# UI helpers (layout + plain-language guidance)
+# ==============================================================================
+# Collapsible "how to use this tab" box (open by default)
+guide_box <- function(title, ..., open = TRUE) {
+  tags$details(class = "guide-box", open = if (open) NA else NULL,
+               tags$summary(icon("circle-question"), " ", title), div(class = "guide-body", ...))
+}
+# Simple titled card
+card_box <- function(title, ..., class = "") {
+  div(class = paste("card mb-3", class), div(class = "card-header fw-semibold", title), div(class = "card-body", ...))
+}
+
+# Climatological / modelling rationale shown next to the variable choice
+VAR_WHY <- list(
+  qair_g_kg = paste("Specific humidity changes smoothly and varies little around its seasonal mean, so within one",
+                    "monsoon season its daily values are roughly symmetric. The Normal distribution is a natural first model;",
+                    "annual maxima/minima of such smooth averages also tend to look bell-shaped."),
+  evap_mm_day = paste("Evapotranspiration is strictly positive and right-skewed (a few very high-energy, well-watered days).",
+                      "The Gamma distribution is a flexible positive, right-skewed model, which is why it is the usual choice for",
+                      "non-negative climate quantities such as rainfall amounts."),
+  sw_rad_wm2 = paste("Surface solar radiation is capped by clear-sky insolation, and clouds only push it downward, so the",
+                     "distribution is left-skewed with a hard upper limit. A Weibull with a large shape parameter (k > 3.6)",
+                     "reproduces exactly this left-skewed, bounded-above shape.")
+)
+DIST_WHAT <- c(
+  Normal  = "Normal: symmetric bell curve, parameters mean (mu) and spread (sigma).",
+  Gamma   = "Gamma: positive and right-skewed, parameters shape (alpha) and rate (beta).",
+  Weibull = "Weibull: positive; shape k controls skewness (k > 3.6 gives left-skew), scale lambda sets the typical size."
+)
+MODE_HINT <- c(
+  season = "Daily values inside one monsoon season. Removes the big wet/dry swing, but days are still autocorrelated, so the standard errors are optimistic (Tab 4 shows the effective sample size).",
+  annmax = "One value per year (n = 51). Years are close to independent, so inference is the most trustworthy. With small n the Wald and profile intervals can differ noticeably.",
+  annmin = "One value per year (n = 51). Years are close to independent, so inference is the most trustworthy. With small n the Wald and profile intervals can differ noticeably.",
+  all    = "All 18,627 days pooled. This mixes seasons and violates the i.i.d. assumption; use it only to see how misleading naive fitting can be."
+)
