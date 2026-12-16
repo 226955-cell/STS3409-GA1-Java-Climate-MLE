@@ -1,7 +1,8 @@
 step_card <- function(n, title, text, btn_id, btn_label) {
-  column(3, div(class = "step-card",
-    div(class = "step-circle", n), h5(title), p(text),
-    actionButton(btn_id, btn_label, class = "btn-outline-primary btn-sm")))
+  div(class = "col-sm-3 d-flex mb-3",
+    div(class = "step-card w-100",
+      div(class = "step-circle", n), h5(title), p(text),
+      actionButton(btn_id, btn_label, class = "btn-outline-primary btn-sm")))
 }
 
 navbarPage(
@@ -17,7 +18,8 @@ navbarPage(
     .step-h{margin-top:1rem;font-weight:600;color:#0b3d6e}
     .step-n,.step-circle{display:inline-flex;align-items:center;justify-content:center;background:#0b3d6e;color:#fff;border-radius:50%;font-weight:700}
     .step-n{width:1.5rem;height:1.5rem;margin-right:.45rem;font-size:.85rem}
-    .step-card{border:1px solid #dde4ec;border-radius:10px;padding:1rem;height:100%;background:#fff;text-align:center}
+    .step-card{border:1px solid #dde4ec;border-radius:10px;padding:1rem;background:#fff;text-align:center;display:flex;flex-direction:column;align-items:center}
+    .step-card p{flex-grow:1}
     .step-circle{width:2.4rem;height:2.4rem;font-size:1.1rem;margin-bottom:.5rem}
     .alert{margin-bottom:.8rem} table{font-size:.9rem} .card-header{background:#f4f8fc}
     .well{background:#fafcfe}")),
