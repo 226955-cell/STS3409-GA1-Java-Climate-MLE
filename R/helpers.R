@@ -186,10 +186,9 @@ VAR_WHY <- list(
   evap_mm_day = paste("Evapotranspiration is strictly positive and right-skewed (a few very high-energy, well-watered days).",
                       "The Gamma distribution is a flexible positive, right-skewed model, which is why it is the usual choice for",
                       "non-negative climate quantities such as rainfall amounts."),
-  sw_rad_wm2 = paste("Surface solar radiation is capped by clear-sky insolation, and clouds only push it downward, so the",
-                     "distribution is left-skewed with a hard upper limit. A Weibull with a large shape parameter (k > 3.6)",
-                     "reproduces exactly this left-skewed, bounded-above shape.")
-)
+  sw_rad_wm2 = paste("Surface solar radiation is positive and bounded above by clear-sky insolation, which motivates a Weibull",
+                   "candidate. However, daily Java radiation is mildly right-skewed (skewness about +0.4), and a Weibull with k > 3.6",
+                   "is left-skewed, so the fit is expected to be poor for daily and seasonal data. It is best supported for annual minima.")
 DIST_WHAT <- c(
   Normal  = "Normal: symmetric bell curve, parameters mean (mu) and spread (sigma).",
   Gamma   = "Gamma: positive and right-skewed, parameters shape (alpha) and rate (beta).",
