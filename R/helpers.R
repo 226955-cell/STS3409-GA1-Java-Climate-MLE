@@ -196,7 +196,7 @@ DIST_WHAT <- c(
 )
 MODE_HINT <- c(
   season = "Daily values inside one monsoon season. Removes the big wet/dry swing, but days are still autocorrelated, so the standard errors are optimistic (Tab 4 shows the effective sample size).",
-  annmax = "One value per year (n = 51). Years are close to independent, so inference is the most trustworthy. With small n the Wald and profile intervals can differ noticeably.",
-  annmin = "One value per year (n = 51). Years are close to independent, so inference is the most trustworthy. With small n the Wald and profile intervals can differ noticeably.",
+  annmax = "One value per year (n = 51). Years are less dependent than days, but not fully independent: check the effective sample size in Tab 4. With small n the Wald and profile intervals can differ.",
+  annmin = "One value per year (n = 51). Years are less dependent than days, but not fully independent: check the effective sample size in Tab 4. With small n the Wald and profile intervals can differ.",
   all    = "All 18,627 days pooled. This mixes seasons and violates the i.i.d. assumption; use it only to see how misleading naive fitting can be."
 )
