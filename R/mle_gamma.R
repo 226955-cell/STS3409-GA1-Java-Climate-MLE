@@ -67,7 +67,7 @@ fit_mle_gamma <- function(x, conf_level = 0.95, ci = TRUE) {
   max_ll    <- ll_func_gamma(params)
   
   # 4. Score function evaluated at the MLE (roots should be close to 0)
-  score_alpha <- n*(log(beta_hat)-n*digamma(alpha_hat))+sum(log(x))
+  score_alpha <- n*log(beta_hat)-n*digamma(alpha_hat)+sum(log(x))
   score_beta  <- n*alpha_hat/beta_hat - sum(x)
   score       <- c(d_alpha = score_alpha, d_beta = score_beta)
   
